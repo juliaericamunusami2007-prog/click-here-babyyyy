@@ -19,7 +19,20 @@ height:100vh;
 position:relative;
 }
 
-/* card */
+/* FLOATING TITLE */
+h1,h2{
+font-family:'Great Vibes',cursive;
+color:#b11226;
+animation:softFloat 4s ease-in-out infinite;
+}
+h1{font-size:60px;margin:0}
+h2{font-size:50px;margin-bottom:20px}
+
+@keyframes softFloat{
+0%,100%{transform:translateY(0)}
+50%{transform:translateY(-6px)}
+}
+
 .card{
 background:#efd3d3;
 width:85%;
@@ -36,14 +49,6 @@ z-index:5;
 .card.show{animation:riseFade 1.5s ease forwards;}
 @keyframes riseFade{to{opacity:1;transform:translateY(0)}}
 
-h1,h2{
-font-family:'Great Vibes',cursive;
-color:#b11226;
-animation:heartbeat 2s infinite;
-}
-h1{font-size:60px;margin:0}
-h2{font-size:50px;margin-bottom:20px}
-
 .card p{
 color:#b11226;
 font-size:26px;
@@ -52,7 +57,7 @@ margin:12px 0;
 font-family:'Alex Brush',cursive;
 }
 
-/* open button */
+/* OPEN BUTTON */
 .open-btn{
 padding:18px 40px;
 font-size:22px;
@@ -63,7 +68,7 @@ color:white;
 cursor:pointer;
 }
 
-/* floating hearts/kisses */
+/* FLOATING BACKGROUND HEARTS/KISSES */
 .floating-char{
 position:absolute;
 font-size:22px;
@@ -75,7 +80,7 @@ from{transform:translateY(110vh)}
 to{transform:translateY(-10vh)}
 }
 
-/* balloons */
+/* BALLOONS */
 .balloon-cluster{
 position:fixed;
 top:20px;
@@ -91,13 +96,13 @@ font-size:32px;
 cursor:pointer;
 display:inline-block;
 margin:6px;
-transition:transform .4s;
+transition:transform .3s;
 }
 
-/* balloon message floating center */
+/* BALLOON MESSAGE */
 .balloon-message{
 position:fixed;
-top:100px;
+top:110px;
 left:50%;
 transform:translateX(-50%);
 max-width:260px;
@@ -110,15 +115,32 @@ text-align:center;
 font-family:'Playfair Display';
 }
 
-/* hidden letter typing */
-#hiddenLetter{
-display:none;
-font-size:24px;
-font-family:'Alex Brush',cursive;
-color:#b11226;
+/* LOVE LETTER BUTTON */
+.heart-btn{
+font-size:44px;
+cursor:pointer;
+display:inline-block;
+padding:8px 14px;
+border-radius:50%;
+background:#e63946;
+color:white;
+box-shadow:0 0 20px rgba(255,0,0,0.8);
+animation:pulseGlow 2s infinite;
+}
+@keyframes pulseGlow{
+0%,100%{transform:scale(1)}
+50%{transform:scale(1.15)}
 }
 
-/* timer */
+#hiddenLetter{
+display:none;
+font-size:26px;
+font-family:'Alex Brush',cursive;
+color:#b11226;
+margin-top:12px;
+}
+
+/* TIMER */
 .love-counter{
 position:fixed;
 bottom:70px;
@@ -130,14 +152,19 @@ display:none;
 text-align:right;
 }
 
+.timer-heart{
+cursor:pointer;
+margin-left:6px;
+}
+
 #hiddenTimerMessage{
 display:none;
-font-size:18px;
-color:#b11226;
+font-size:16px;
+font-family:'Alex Brush',cursive;
 text-align:center;
 line-height:1.4;
-margin-top:8px;
-font-family:'Playfair Display';
+margin-top:6px;
+color:#b11226;
 }
 </style>
 </head>
@@ -177,7 +204,9 @@ font-family:'Playfair Display';
 </div>
 
 <div class="love-counter" id="loveCounter">
-<span id="loveTimerHeart">❤️</span>
+<span id="timerText"></span>
+<span class="timer-heart" onclick="toggleTimerMessage()">❤️</span>
+
 <div id="hiddenTimerMessage">
 You make me feel like I've been locked out of heaven 😩<br>
 for too long 😩
@@ -188,7 +217,6 @@ for too long 😩
 
 let activeBalloon=null;
 
-/* ORIGINAL BALLOON MESSAGES KEPT */
 const balloonMessages=[
 "You are my favourite ❤️",
 "I would choose you a million times over without a doubt ❤️",
@@ -198,7 +226,6 @@ const balloonMessages=[
 "You're my end and every beginning ❤️"
 ];
 
-/* OPEN */
 function openCard(){
 document.querySelector(".open-btn").style.display="none";
 const card=document.getElementById("card");
@@ -209,7 +236,7 @@ document.getElementById("leftBalloons").style.opacity=1;
 document.getElementById("rightBalloons").style.opacity=1;
 document.getElementById("loveCounter").style.display="block";
 
-/* RED HEART BURST ONLY */
+/* RED HEART BURST */
 for(let i=0;i<30;i++){
 const heart=document.createElement("div");
 heart.className="floating-char";
@@ -224,7 +251,7 @@ setTimeout(()=>heart.remove(),4000);
 startFloatingChars();
 }
 
-/* floating hearts + kisses */
+/* background floating hearts/kisses */
 function startFloatingChars(){
 setInterval(()=>{
 const char=document.createElement("div");
@@ -238,13 +265,19 @@ setTimeout(()=>char.remove(),7000);
 },600);
 }
 
-/* BALLOON INFLATE + TYPE */
+/* BALLOONS BEHAVIOR */
 function inflateBalloon(index){
-const balloon=document.querySelectorAll(".top-balloon")[index];
-balloon.style.transform="scale(1.5)";
-setTimeout(()=>balloon.style.transform="scale(1)",300);
-
+const balloons=document.querySelectorAll(".top-balloon");
 const box=document.getElementById("balloonMessage");
+
+/* close previous */
+box.style.display="none";
+
+/* inflate */
+balloons[index].style.transform="scale(1.5)";
+setTimeout(()=>balloons[index].style.transform="scale(1)",300);
+
+/* type message */
 box.innerText="";
 box.style.display="block";
 
@@ -257,7 +290,7 @@ if(i>=text.length)clearInterval(typing);
 },40);
 }
 
-/* love letter typing */
+/* LOVE LETTER */
 function toggleLetter(){
 const letter=document.getElementById("hiddenLetter");
 if(letter.style.display==="block"){letter.style.display="none";return;}
@@ -272,11 +305,11 @@ if(i>=text.length)clearInterval(typing);
 },50);
 }
 
-/* TIMER + HEART TAP */
-document.getElementById("loveTimerHeart").addEventListener("click",()=>{
+/* TIMER */
+function toggleTimerMessage(){
 const msg=document.getElementById("hiddenTimerMessage");
 msg.style.display = msg.style.display==="block" ? "none":"block";
-});
+}
 
 function updateLoveCounterLive(){
 const start=new Date("2024-10-08T00:00:00");
@@ -285,14 +318,12 @@ let diff=now-start;
 
 const years=Math.floor(diff/(1000*60*60*24*365));
 diff-=years*(1000*60*60*24*365);
-
 const weeks=Math.floor(diff/(1000*60*60*24*7));
 diff-=weeks*(1000*60*60*24*7);
-
 const days=Math.floor(diff/(1000*60*60*24));
 
-document.getElementById("loveCounter").childNodes[0].textContent=
-`Together ${years} yrs • ${weeks} wks • ${days} days ❤️`;
+document.getElementById("timerText").textContent=
+`Together ${years} yrs • ${weeks} wks • ${days} days`;
 }
 setInterval(updateLoveCounterLive,1000);
 updateLoveCounterLive();
